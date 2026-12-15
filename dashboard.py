@@ -976,12 +976,13 @@ def show_name_screen():
     show_aria_message("Hi! What's your name?")
     name = st.chat_input("Type your name and press Enter")
     if name is not None:
-        if not name.strip():
+        extracted_name = utils.extract_name(name)
+        if not extracted_name:
             st.error("Please type your name so I know what to call you.")
             return
-        st.session_state["name"] = utils.clean_one_line(name, 40)
+        st.session_state["name"] = extracted_name
         st.session_state["chat"].append({"who": "assistant", "text": "Hi! What's your name?"})
-        st.session_state["chat"].append({"who": "user", "text": st.session_state["name"]})
+        st.session_state["chat"].append({"who": "user", "text": utils.clean_one_line(name, 80)})
         st.session_state["step"] = "role"
         st.rerun()
 
@@ -997,12 +998,13 @@ def show_role_screen():
     st.caption("For example: AI Engineer, Software Developer")
     role = st.chat_input("Type the role, for example AI Engineer")
     if role is not None:
-        if not role.strip():
+        extracted_role = utils.extract_role(role)
+        if not extracted_role:
             st.error("Please type the role you are applying for.")
             return
-        st.session_state["role"] = utils.clean_one_line(role, 60)
+        st.session_state["role"] = extracted_role
         st.session_state["chat"].append({"who": "assistant", "text": f"Nice to meet you, {st.session_state['name']}! Which role are you applying for?"})
-        st.session_state["chat"].append({"who": "user", "text": st.session_state["role"]})
+        st.session_state["chat"].append({"who": "user", "text": utils.clean_one_line(role, 80)})
         st.session_state["step"] = "resume"
         st.rerun()
 
