@@ -39,30 +39,21 @@ def initialise_session():
 # Apply the polished blue-and-white card layout and smooth interactive styling.
 def dashboard_css():
     chat_steps = ("name", "role", "resume", "choose")
-    input_steps = ("name", "role")
     current_step = st.session_state.get("step")
     is_chat_step = current_step in chat_steps
-    has_chat_input = current_step in input_steps
     card_width = "560px" if is_chat_step else "980px"
-    if has_chat_input:
+    if is_chat_step:
         view_align = "center"
         view_overflow = "hidden"
-        card_height = "min(760px, calc(100vh - 44px))"
-        card_min_height = "min(560px, calc(100vh - 44px))"
-        card_max_height = "calc(100vh - 44px)"
-        card_overflow_y = "auto"
-    elif is_chat_step:
-        view_align = "center"
-        view_overflow = "auto"
-        card_height = "auto"
-        card_min_height = "min(640px, calc(100vh - 44px))"
-        card_max_height = "calc(100vh - 44px)"
+        card_height = "min(760px, calc(100dvh - 44px))"
+        card_min_height = "min(560px, calc(100dvh - 44px))"
+        card_max_height = "calc(100dvh - 44px)"
         card_overflow_y = "auto"
     else:
         view_align = "flex-start"
         view_overflow = "auto"
         card_height = "auto"
-        card_min_height = "calc(100vh - 44px)"
+        card_min_height = "calc(100dvh - 44px)"
         card_max_height = "none"
         card_overflow_y = "visible"
     st.markdown(
@@ -103,18 +94,33 @@ html, body {
 /* Center the unified card cleanly on the soft blue canvas */
 [data-testid="stAppViewContainer"] {
   background: transparent !important;
-  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  height: 100dvh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+[data-testid="stAppViewContainer"] > div:has(.stMain) {
   display: flex !important;
-  align-items: __VIEW_ALIGN__ !important;
-  justify-content: center !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: __VIEW_ALIGN__ !important;
+  width: 100% !important;
+  min-height: 100dvh !important;
+  height: 100dvh !important;
   padding: 22px 16px !important;
   box-sizing: border-box !important;
   overflow-x: hidden !important;
   overflow-y: __VIEW_OVERFLOW__ !important;
 }
 
-/* Single unified card wrapping BOTH the chat body and the bottom typing bar */
-[data-testid="stMain"] {
+/* Single unified card wrapping BOTH the chat body and the bottom typing bar
+   Matches both data-testid="stMain" AND data-testid="stAppScrollToBottomContainer" (used when st.chat_input is present) */
+section.stMain,
+[data-testid="stMain"],
+[data-testid="stAppScrollToBottomContainer"] {
   box-sizing: border-box !important;
   position: relative !important;
   top: auto !important;
@@ -144,13 +150,19 @@ html, body {
   scrollbar-color: #CBD5E1 transparent;
 }
 
-[data-testid="stMain"]::-webkit-scrollbar {
+section.stMain::-webkit-scrollbar,
+[data-testid="stMain"]::-webkit-scrollbar,
+[data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar {
   width: 6px;
 }
-[data-testid="stMain"]::-webkit-scrollbar-track {
+section.stMain::-webkit-scrollbar-track,
+[data-testid="stMain"]::-webkit-scrollbar-track,
+[data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-track {
   background: transparent;
 }
-[data-testid="stMain"]::-webkit-scrollbar-thumb {
+section.stMain::-webkit-scrollbar-thumb,
+[data-testid="stMain"]::-webkit-scrollbar-thumb,
+[data-testid="stAppScrollToBottomContainer"]::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.45);
   border-radius: 999px;
 }
@@ -686,6 +698,11 @@ html, body {
     background 0.2s var(--ai-ease),
     border-color 0.2s var(--ai-ease) !important;
 }
+.stApp [data-testid="stButton"] button *,
+.stApp [data-testid="stFormSubmitButton"] button *,
+.stApp [data-testid="stLinkButton"] a * {
+  color: #FFFFFF !important;
+}
 .stApp [data-testid="stButton"] button:hover:not(:disabled),
 .stApp [data-testid="stFormSubmitButton"] button:hover:not(:disabled),
 .stApp [data-testid="stLinkButton"] a:hover {
@@ -705,6 +722,9 @@ html, body {
   color: #94A3B8 !important;
   box-shadow: none !important;
   transform: none !important;
+}
+.stApp [data-testid="stButton"] button:disabled * {
+  color: #94A3B8 !important;
 }
 
 .stApp .st-key-dashboard_start_over button,
@@ -764,14 +784,16 @@ html, body {
 }
 
 @media (max-width: 640px) {
-  [data-testid="stAppViewContainer"] {
+  [data-testid="stAppViewContainer"] > div:has(.stMain) {
     padding: 10px !important;
   }
-  [data-testid="stMain"] {
+  section.stMain,
+  [data-testid="stMain"],
+  [data-testid="stAppScrollToBottomContainer"] {
     width: calc(100vw - 20px) !important;
-    height: calc(100vh - 20px) !important;
-    min-height: calc(100vh - 20px) !important;
-    max-height: calc(100vh - 20px) !important;
+    height: calc(100dvh - 20px) !important;
+    min-height: calc(100dvh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
     overflow-y: auto !important;
     border-radius: 16px !important;
   }
